@@ -2,108 +2,190 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Rapport sécurité — {{ results.package }}</title>
+<title>Rapport sécurité</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1.5rem; color: #2c2c2a; }
+
   header { border-bottom: 2px solid #e0ddd6; padding-bottom: 1rem; margin-bottom: 2rem; }
   header h1 { font-size: 22px; font-weight: 500; }
   header p  { color: #888780; font-size: 13px; margin-top: 4px; }
 
-  .score-banner { border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 2rem;
-    background: {{ level_color }}18; border: 1px solid {{ level_color }}44; }
-  .big-score { font-size: 52px; font-weight: 700; color: {{ level_color }}; line-height: 1; }
+  .score-banner {
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+  .big-score   { font-size: 52px; font-weight: 700; line-height: 1; }
   .score-label { font-size: 13px; color: #888780; }
-  .level-chip { display: inline-block; background: {{ level_color }}22; color: {{ level_color }};
-    font-weight: 600; font-size: 14px; padding: 4px 16px; border-radius: 20px; margin-top: 8px; }
+  .level-chip  { display: inline-block; font-weight: 600; font-size: 14px; padding: 4px 16px; border-radius: 20px; margin-top: 8px; }
 
   .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 2rem; }
-  .s-box { background: #f5f5f0; border-radius: 10px; padding: 1rem; }
+  .s-box   { background: #f5f5f0; border-radius: 10px; padding: 1rem; }
   .s-box .n { font-size: 26px; font-weight: 500; }
   .s-box .l { font-size: 12px; color: #888780; }
 
   h2 { font-size: 16px; font-weight: 500; margin: 2rem 0 1rem; padding-bottom: 8px; border-bottom: 1px solid #e0ddd6; }
+
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: left; padding: 8px 10px; color: #888780; font-weight: 500; border-bottom: 1px solid #e0ddd6; }
   td { padding: 8px 10px; border-bottom: 1px solid #f5f5f0; }
+  tr:last-child td { border-bottom: none; }
 
-  .pill { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .pill     { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
   .critique { background: #FCEBEB; color: #A32D2D; }
   .eleve    { background: #FAEEDA; color: #854F0B; }
   .modere   { background: #E6F1FB; color: #185FA5; }
   .faible   { background: #EAF3DE; color: #3B6D11; }
 
-  .finding-url { font-family: monospace; font-size: 11px; padding: 5px 8px;
-    background: #FCEBEB; color: #A32D2D; border-radius: 5px; margin-bottom: 5px; word-break: break-all; }
+  .combo-box {
+    background: #FFF4F4;
+    border-left: 3px solid #E24B4A;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+  }
 
-  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #e0ddd6;
-    font-size: 12px; color: #b4b2a9; text-align: center; }
+  .finding-url {
+    font-family: monospace;
+    font-size: 11px;
+    padding: 5px 8px;
+    background: #FCEBEB;
+    color: #A32D2D;
+    border-radius: 5px;
+    margin-bottom: 5px;
+    word-break: break-all;
+  }
+
+  .reco-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f0; font-size: 13px; }
+  .reco-item:last-child { border-bottom: none; }
+  .reco-arrow { color: #534AB7; font-weight: 700; flex-shrink: 0; }
+
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #e0ddd6; font-size: 12px; color: #b4b2a9; text-align: center; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Rapport d'analyse de sécurité APK</h1>
+  <h1>🔍 Rapport d'analyse de sécurité APK</h1>
   <p>Package : <strong>{{ results.package }}</strong> — Généré le {{ generated_at }}</p>
 </header>
 
-<div class="score-banner">
+<!-- Score banner : couleur gérée par JS, pas par Jinja2 dans style= -->
+<div class="score-banner" id="score-banner">
   <div>
-    <div class="big-score">{{ results.score }}</div>
+    <div class="big-score" id="big-score">{{ results.score }}</div>
     <div class="score-label">/ 100 — Score de risque</div>
   </div>
   <div>
-    <div style="font-size:18px;font-weight:500">{{ results.package }}</div>
-    <div class="level-chip">{{ results.level }}</div>
+    <div style="font-size:18px; font-weight:500;">{{ results.package }}</div>
+    <div class="level-chip" id="level-chip">{{ results.level }}</div>
   </div>
 </div>
 
+<!-- Statistiques -->
 <div class="summary-grid">
   <div class="s-box"><div class="n">{{ results.summary.total_findings }}</div><div class="l">Findings totaux</div></div>
-  <div class="s-box"><div class="n" style="color:#E24B4A">{{ results.summary.critical_count }}</div><div class="l">Critiques</div></div>
+  <div class="s-box"><div class="n" id="stat-critical">{{ results.summary.critical_count }}</div><div class="l">Critiques</div></div>
   <div class="s-box"><div class="n">{{ results.permissions | length }}</div><div class="l">Permissions</div></div>
-  <div class="s-box"><div class="n">{{ results.summary.suspicious_urls }}</div><div class="l">URLs suspectes</div></div>
+  <div class="s-box"><div class="n" style="color:#EF9F27">{{ results.summary.suspicious_urls }}</div><div class="l">URLs suspectes</div></div>
+  <div class="s-box"><div class="n" id="stat-combos">{{ results.summary.dangerous_combos }}</div><div class="l">Combos dangereux</div></div>
 </div>
 
+<!-- Permissions dangereuses -->
 <h2>Permissions dangereuses</h2>
 {% set perm_findings = results.findings | selectattr("type", "equalto", "permission") | list %}
 {% if perm_findings %}
 <table>
-  <thead><tr><th>Permission</th><th>Description</th><th>Niveau</th><th>Score</th></tr></thead>
+  <thead>
+    <tr><th>Permission</th><th>Description</th><th>Niveau</th><th>Score</th></tr>
+  </thead>
   <tbody>
   {% for f in perm_findings %}
   <tr>
-    <td style="font-family:monospace;font-size:12px">{{ f.name }}</td>
+    <td style="font-family:monospace; font-size:12px;">{{ f.name }}</td>
     <td>{{ f.label }}</td>
     <td><span class="pill {{ f.level }}">{{ f.level | upper }}</span></td>
-    <td style="font-weight:500;color:#E24B4A">+{{ f.score }}</td>
+    <td style="font-weight:500; color:#E24B4A;">+{{ f.score }}</td>
   </tr>
   {% endfor %}
   </tbody>
 </table>
 {% else %}
-<p style="color:#888780;font-size:13px">Aucune permission dangereuse détectée.</p>
+<p style="color:#888780; font-size:13px;">Aucune permission dangereuse détectée.</p>
 {% endif %}
 
+<!-- Combinaisons dangereuses -->
+{% set combo_findings = results.findings | selectattr("type", "equalto", "combo") | list %}
+{% if combo_findings %}
+<h2>Combinaisons dangereuses ({{ combo_findings | length }})</h2>
+{% for f in combo_findings %}
+<div class="combo-box">
+  ⚠️ <strong>{{ f.name }}</strong> — {{ f.description }}
+  <span style="float:right; color:#E24B4A; font-weight:500;">+{{ f.score }} pts</span>
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- URLs et IPs suspectes -->
 {% set url_findings = results.findings | selectattr("type", "in", ["http_url", "hardcoded_ip"]) | list %}
 {% if url_findings %}
-<h2>URLs et IPs suspectes</h2>
+<h2>URLs et IPs suspectes ({{ url_findings | length }})</h2>
 {% for f in url_findings %}
 <div class="finding-url">{{ f.value }}</div>
 {% endfor %}
 {% endif %}
 
+<!-- Services -->
 {% if results.services %}
 <h2>Services déclarés ({{ results.services | length }})</h2>
 <table>
   <thead><tr><th>Nom du service</th></tr></thead>
   <tbody>
   {% for s in results.services %}
-  <tr><td style="font-family:monospace;font-size:12px">{{ s }}</td></tr>
+  <tr><td style="font-family:monospace; font-size:12px;">{{ s }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
 {% endif %}
 
+<!-- Recommandations -->
+{% if results.recommendations %}
+<h2>Recommandations</h2>
+<div>
+{% for r in results.recommendations %}
+<div class="reco-item">
+  <span class="reco-arrow">→</span>
+  <span>{{ r }}</span>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+
 <footer>APK Security Analyzer — Rapport généré automatiquement — {{ generated_at }}</footer>
+
+<!-- ✅ SOLUTION FINALE : couleur gérée en JS pur, zéro Jinja2 dans style= -->
+<script>
+  var level = "{{ results.level }}";
+  var colors = {
+    "CRITIQUE": "#E24B4A",
+    "ÉLEVÉ":    "#EF9F27",
+    "MODÉRÉ":   "#378ADD",
+    "FAIBLE":   "#1D9E75"
+  };
+  var c = colors[level] || "#888780";
+
+  document.getElementById("score-banner").style.background = c + "18";
+  document.getElementById("score-banner").style.border     = "1px solid " + c + "44";
+  document.getElementById("big-score").style.color         = c;
+  document.getElementById("level-chip").style.background   = c + "22";
+  document.getElementById("level-chip").style.color        = c;
+  document.getElementById("stat-critical").style.color     = c;
+  document.getElementById("stat-combos").style.color       = c;
+</script>
+
 </body>
 </html>
