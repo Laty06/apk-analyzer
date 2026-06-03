@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>APK Security Analyzer</title>
+<title>Dashboard APK Security Analyzer</title>
+<!-- Étape 4 (Optionnel) : Ajout de la bibliothèque Chart.js pour les graphiques -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: system-ui, sans-serif; background: #f5f5f0; color: #2c2c2a; min-height: 100vh; }
@@ -13,7 +15,6 @@
   .badge-header { background: #EEEDFE; color: #3C3489; font-size: 11px; padding: 3px 10px; border-radius: 20px; }
 
   main { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
-
   /* Upload zone */
   .upload-card { background: #fff; border: 1px solid #e0ddd6; border-radius: 12px; padding: 2.5rem; text-align: center; margin-bottom: 2rem; }
   .upload-zone { border: 2px dashed #d3d1c7; border-radius: 10px; padding: 3rem 2rem; cursor: pointer; transition: all .2s; }
@@ -22,16 +23,19 @@
   .upload-zone p { color: #888780; font-size: 14px; margin-top: 8px; }
   .upload-zone strong { color: #2c2c2a; font-size: 16px; }
   #file-input { display: none; }
-  #file-name { margin-top: 12px; font-size: 13px; color: #534AB7; font-weight: 500; }
+  /* Ligne ~10 - MODIFIÉE : Couleur principale personnalisée (#3F51B5 au lieu de #534AB7) */
+  #file-name { margin-top: 12px; font-size: 13px; color: #3F51B5; font-weight: 500; }
 
   .btn { display: inline-block; padding: 10px 28px; border-radius: 8px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; }
-  .btn-primary { background: #534AB7; color: #fff; margin-top: 1.5rem; }
+  /* Ligne ~10 - MODIFIÉE : Bouton principal mis à jour avec la nouvelle couleur */
+  .btn-primary { background: #3F51B5; color: #fff; margin-top: 1.5rem; }
   .btn-primary:hover { background: #3C3489; }
   .btn-primary:disabled { background: #AFA9EC; cursor: not-allowed; }
 
   /* Loader */
   #loader { display: none; text-align: center; padding: 2rem; }
-  .spinner { width: 36px; height: 36px; border: 3px solid #e0ddd6; border-top-color: #534AB7; border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 1rem; }
+  /* Ligne ~10 - MODIFIÉE : Spinner mis à jour avec la nouvelle couleur */
+  .spinner { width: 36px; height: 36px; border: 3px solid #e0ddd6; border-top-color: #3F51B5; border-radius: 50%; animation: spin .7s linear infinite; margin: 0 auto 1rem; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Résultats */
@@ -66,7 +70,8 @@
 
   .url-item { font-size: 12px; font-family: monospace; padding: 6px 10px; background: #FCEBEB; color: #A32D2D; border-radius: 6px; margin-bottom: 6px; word-break: break-all; }
 
-  .dl-btn { background: #fff; border: 1px solid #534AB7; color: #534AB7; padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; }
+  /* Ligne ~10 - MODIFIÉE : Bordure et lien de téléchargement mis à jour */
+  .dl-btn { background: #fff; border: 1px solid #3F51B5; color: #3F51B5; padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; }
   .dl-btn:hover { background: #EEEDFE; }
 </style>
 </head>
@@ -74,7 +79,8 @@
 
 <header>
   <span style="font-size:22px">🔍</span>
-  <h1>APK Security Analyzer</h1>
+  <!-- Ligne ~130 - MODIFIÉE : Titre personnalisé pour la Personne 2 -->
+  <h1>Dashboard APK Security Analyzer</h1>
   <span class="badge-header">v1.0</span>
 </header>
 
