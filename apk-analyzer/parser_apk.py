@@ -5,7 +5,7 @@ import subprocess
 import os
 import xml.etree.ElementTree as ET
 
-APKTOOL_PATH = "apktool"   # ou chemin absolu ex: /usr/local/bin/apktool
+APKTOOL_PATH = "java -jar C:/Windows/apktool.jar"   # ou chemin absolu ex: /usr/local/bin/apktool
 JADX_PATH    = "jadx"      # ou chemin absolu ex: /usr/local/bin/jadx
 OUTPUT_DIR   = "decompiled"
 
@@ -40,7 +40,7 @@ def _decompile_apktool(apk_path: str, output_path: str):
     """Lance APKTool pour extraire le manifest et les ressources."""
     if os.path.exists(output_path):
         return  # déjà décompilé
-    cmd = [APKTOOL_PATH, "d", apk_path, "-o", output_path, "--no-src", "-f"]
+    cmd = ["java", "-jar", "C:/Windows/apktool.jar", "d", apk_path, "-o", output_path, "--no-src", "-f"]
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0:
         raise RuntimeError(f"APKTool erreur : {result.stderr}")
